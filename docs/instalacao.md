@@ -71,6 +71,7 @@ uv tool install scenedetect               # /referencia, /efeitos, /videoaula (o
 | `/3d` | Blender 4.2+ (blender.org) com `blender` no PATH |
 | `/partitura` | nada: `uv run --with verovio --with resvg-py` (notação) e `--with numpy --with scipy` (exemplo tocado) baixam sob demanda; sem cairo nem outra biblioteca de sistema |
 | `/texto-atras`, `/tela-verde` (IA) | nada: `uv run --with "rembg[cpu]"` baixa sob demanda. Com GPU NVIDIA: `rembg[gpu]` |
+| `/gravar` | nada para o teleprompter: `uv run --with PySide6` baixa sob demanda (~250 MB na primeira vez). Para gravar, Linux com a webcam em V4L2 (`/dev/video0`) e PipeWire (`pw-record`) ou PulseAudio (`parec`); em macOS e Windows só o ensaio (`--ensaio --sem-camera`) |
 | `/tomada`, `/legenda` | nada: `uv run --with faster-whisper` baixa sob demanda. O modelo `medium` (~1,5 GB) é baixado no primeiro uso |
 | `/cena-web` | Google Chrome ou Chromium instalado (ou `uv run --with playwright playwright install chromium`); o resto vem por `uv run --with playwright`. Three.js e GSAP são baixados para `~/.cache/video-editores/web/` no primeiro uso (~40 MB) |
 | `/rastrear`, conferência de rosto da `/prova` | nada: `uv run --with opencv-python-headless --with numpy` baixa sob demanda. O detector de rosto baixa um modelo de 230 KB no primeiro uso |

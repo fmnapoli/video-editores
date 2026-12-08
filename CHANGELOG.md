@@ -8,6 +8,7 @@ Skill nova, `/gravar`: locução em câmera com teleprompter, e o que ajuda a re
 - **`casar_tomadas.py`** e a classe **`Remapeada`** (`base_cenas.py`): alinham as palavras da tomada antiga com as da nova e levam cada `at(t)` da cena para o instante novo. Palavras que saíram e que entraram são listadas; abaixo de 60% de casamento, código 3.
 - **`matte_vao.py`**: tira do recorte por IA o fundo claro que sobra em vão fechado da silhueta (entre o arco do headset e a cabeça), com `--conferir` para ver um quadro antes.
 - **`normalizar_audio.py --limpar sala|voz`**: cadeias prontas de limpeza; `voz` baixa o chiado que sobra entre as frases (pausas de −50 dB para −72 dB numa locução de teste).
+- Documentação: página da skill, `docs/skills.md`, `docs/scripts.md`, instalação, problemas comuns, pedidos prontos, tutorial e glossário.
 - Operações novas no catálogo e no servidor MCP: `teleprompter`, `gravar-tomada`, `aparar-tomada`, `roteiro-fala`, `casar-tomadas`, `aula-recorte-vao`. Teste: `tests/gravar.sh`.
 - Limites: gravação e prévia só no Linux (V4L2 + PipeWire ou PulseAudio); em outro sistema o teleprompter serve de ensaio. A rolagem tem velocidade fixa, não acompanha a voz. Tudo foi usado numa única produção (uma webcam, um headset, parede clara): os limites do `matte_vao.py` e da cadeia `voz` saíram dela. O teste automático não cobre câmera nem microfone.
 

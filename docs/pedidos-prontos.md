@@ -27,6 +27,16 @@ Copie, cole no Claude Code e troque o que estiver entre `< >`. Cada pedido acion
 | "Disfarça os cortes com zoom e dá um punch quando eu falo 'de graça'" | troca de plano a cada corte, punch na palavra | camera |
 | "Edição completa pra Reels" | tomada → corte → camera → ganchos → lettering → legenda → trilha → efeitos → prova | editar |
 
+## Gravar a própria fala
+
+| Pedido | O que acontece | Skills |
+|---|---|---|
+| "Abre o teleprompter com o roteiro `<arquivo>`, parte 1, só para ensaiar" | o texto rola no alto da tela, ao lado da prévia da câmera com a guia de enquadramento | gravar (`--ensaio`) |
+| "Quero gravar as partes do roteiro, uma tomada por parte" | contagem, gravação com o começo protegido, R para repetir; depois o corte do aquecimento | gravar |
+| "Me ajuda a me enquadrar: na montagem eu fico num quadro pequeno no canto" | tracejado na prévia mostrando o que sobra depois da aproximação | gravar (`--recorte`) |
+| "Regravei a narração: aproveita a animação que já estava pronta" | casa as palavras das duas tomadas e leva os tempos da cena para a fala nova | gravar (`casar_tomadas.py`) |
+| "Ficou um chiado entre as frases" / "apareceu uma mancha branca perto do headset" | limpeza da voz; correção do recorte no vão do headset | gravar (ajustes) |
+
 ## Aula gravada
 
 | Pedido | Skills |
