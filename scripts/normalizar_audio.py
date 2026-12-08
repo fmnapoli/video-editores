@@ -1,11 +1,13 @@
 """Normaliza o áudio de um vídeo ou wav a um alvo LUFS com teto de pico real, e mede antes e depois.
 
 Uso:
-  python3 normalizar_audio.py ENTRADA SAIDA.mp4|SAIDA.wav [--alvo -14] [--tp -1.5] [--filtro "highpass=f=80,afftdn=nf=-25:nr=12"]
+  python3 normalizar_audio.py ENTRADA SAIDA.mp4|SAIDA.wav [--alvo -14] [--tp -1.5] [--limpar sala|voz] [--filtro "CADEIA"]
   python3 normalizar_audio.py ENTRADA --medir
 
 Saída .wav: só o áudio (estéreo, 48 kHz). Saída de vídeo: o vídeo é copiado sem recodificar e o áudio
-vai em AAC 192k. `--filtro` é uma cadeia ffmpeg aplicada antes (limpeza de sala). Ganho estático +
+vai em AAC. `--limpar` aplica antes uma cadeia pronta: `sala` (passa-alta + redução de ruído, para zumbido e
+ar-condicionado) ou `voz` (redução mais funda + expansor suave, para o chiado que sobra entre as frases de uma
+locução). `--filtro` é uma cadeia ffmpeg própria, no lugar de `--limpar`. Ganho estático +
 alimiter com oversampling, nunca loudnorm linear (ver video_editores/nucleo/audio.py).
 """
 import argparse
@@ -33,8 +35,13 @@ def main():
     ap.add_argument("--alvo", type=float, default=-14.0, help="LUFS integrado (-14 redes/YouTube, -16 docs)")
     ap.add_argument("--tp", type=float, default=-1.5, help="pico real máximo em dBTP")
     ap.add_argument("--filtro", help="cadeia ffmpeg aplicada antes (ex.: passa-alta + afftdn)")
+    ap.add_argument("--limpar", choices=sorted(audio.FILTROS), help="cadeia de limpeza pronta, aplicada antes")
     ap.add_argument("--medir", action="store_true", help="só mede e imprime JSON")
     a = ap.parse_args()
+    if a.limpar and a.filtro:
+        ap.error("use --limpar ou --filtro, não os dois")
+    if a.limpar:
+        a.filtro = audio.FILTROS[a.limpar]
     if a.medir or not a.saida:
         print(json.dumps(audio.medir(a.entrada, a.filtro)))
         return

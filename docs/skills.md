@@ -12,6 +12,7 @@ Invocação: `/video-editores:<nome>`, ou em linguagem natural (o Claude escolhe
 | tela-dividida | 2 vídeos ou 1 | `_split.mp4` / vertical | prova | 20–60 s |
 | corte | vídeo | `_corte.mp4` | não (avisa se cortar > 45%) | 10–30 s |
 | camera | vídeo cortado + arquivos de corte (+ `.rostos.json`, + punches) | `.camera.json`, `_camera.mp4` | **sim**: lista de planos e punches | ~1× tempo real em 1080p |
+| gravar | roteiro de fala (`.md`) + câmera e microfone | `<nome>-tN.mkv`, `.inicio`, tomada aparada, `mapa.json` (ao regravar) | **sim**: a pessoa confirma o enquadramento antes de gravar | tempo real |
 | tomada | vídeo | `.transcript.json`, `.takes.json`, `_tomada.mp4` | **sim**: lista de descartes | 1–2 min |
 | legenda | vídeo (+ transcrição) | `.srt`, `.words.srt`, `_legenda.mp4` | **sim**: texto revisado | 1–2 min |
 | referencia | link ou vídeo | `referencia.md`, cenas CSV, folha de contato | pergunta se aplica | 1–3 min |
@@ -60,6 +61,21 @@ Corta silêncio com o auto-editor, com base no volume do áudio.
 | `--no-open` | sempre | — | sem ele o auto-editor abre um player ao terminar |
 
 Rode o `/tomada` antes: o `/corte` não sabe o que é uma tomada repetida.
+
+## /gravar
+Teleprompter em janela Qt para gravar a locução em câmera, uma tomada por parte do roteiro. O roteiro é Markdown: partes em `## `, falas em itens numerados (ou um parágrafo por fala), `**obrigatória**`, `(dica que não se fala)`, `[pausa N]` e `[pausa N: gesto]`; `roteiro.py` lista as partes com a duração estimada. A linha de leitura fica no alto da tela, perto da webcam, e a prévia espelhada traz a guia de enquadramento (oval da cabeça com centro a 38% da altura, linha dos olhos, linha dos ombros) e, com `--recorte ZOOM:CX:CY`, o tracejado do que sobra depois de uma aproximação da câmera na montagem. `gravar_tomada.sh` começa a gravar 5 s antes da contagem, porque há webcam que congela nos primeiros segundos, e anota o instante do "valendo" em `<tomada>.inicio`; `aparar_tomada.py` corta ali. R descarta a tomada para `descartadas/` e recomeça.
+
+Para regravar a narração de uma cena já animada, `casar_tomadas.py` alinha as palavras da tomada antiga com as da nova e grava o mapa de tempo; a classe `Remapeada` (`skills/videoaula/templates/base_cenas.py`) aplica o mapa aos `at(t)` da cena antiga. O que só existe na tomada nova aparece em `novas` e pede animação própria.
+
+| Parâmetro | Padrão | Quando mudar |
+|---|---|---|
+| `--pps` | 2,2 palavras/s | leitura corrida ou arrastada no ensaio (↑ e ↓ ajustam na hora) |
+| `--recorte` | — | a montagem mostra a pessoa num quadro aproximado |
+| `--camera`, `--tamanho` | `/dev/video0`, 1280x720 | outra webcam ou resolução |
+| `--ganho` | 0 dB | voz baixa na gravação |
+| `--cortar-pausas` (`casar_tomadas.py`) | 0 (não corta) | a montagem tira as pausas longas da tomada nova |
+
+Limites: gravação e prévia só no Linux (V4L2 + PipeWire/PulseAudio); a rolagem tem velocidade fixa, não acompanha a voz; usado numa produção, com uma webcam e um microfone.
 
 ## /tomada
 Agrupa segmentos consecutivos com texto parecido (similaridade ≥ `threshold`) e mantém a **última tentativa completa**. Descarta tentativas com menos de 80% do texto mais longo do grupo ou com confiança baixa (`avg_logprob` ≤ -1).
@@ -173,6 +189,7 @@ Reedita uma aula gravada com três modos visuais (professor em tela cheia, quadr
 | recorte do professor por IA | `matte.py` via `matte_workers.sh aula.json N` | **N processos** |
 | diagramas e cartelas Manim | `templates/base_cenas.py`, `cartelas.py`; `render_cenas.sh -j N` | **autoria por subagentes; render em N processos** |
 | EDL, blocos, concat com áudio contínuo | `montar_aula.py edl/render --jobs N/concat/map` | **N processos** no render |
+| (vão do headset no recorte) | `matte_vao.py`, com `--conferir` antes | um processo por tomada |
 | lettering, (limpeza de áudio), loudnorm, SRT, prova | `finalizar.sh` | — |
 | círculo da webcam e rascunho dos grupos de layout da IDE | `detectar_layout.py` | — |
 | capítulos do YouTube, descrição, thumbnail | `publicar_aula.py` | — |

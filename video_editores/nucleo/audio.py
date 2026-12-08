@@ -21,6 +21,17 @@ TAXA = 48000
 AAC = ["-c:a", "aac", "-b:a", "256k", "-aac_pns", "0"]
 
 
+# Cadeias de limpeza aplicadas antes da normalização (`filtro`). "sala": zumbido e ar-condicionado de fundo.
+# "voz": locução em que sobra chiado entre as frases (mesmo depois de um redutor de ruído): redução mais funda
+# com acompanhamento do ruído e um expansor suave que baixa as pausas sem cortar o fim das palavras. Numa locução
+# de teste o ruído entre as frases foi de -50 dB para -72 dB. O limiar do expansor (-40 dBFS) supõe voz gravada em
+# nível normal; gravação muito baixa pede ganho antes.
+FILTROS = {
+    "sala": "highpass=f=80,afftdn=nf=-25:nr=12",
+    "voz": "highpass=f=80,afftdn=nr=12:nf=-48:tn=1,agate=threshold=0.01:ratio=2.5:range=0.18:attack=8:release=260",
+}
+
+
 def _ffmpeg(args, capturar=False):
     r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-y", *args], capture_output=True, text=True)
     if r.returncode != 0:

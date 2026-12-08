@@ -114,10 +114,25 @@ Gate: pico real acima de `PROVA_TP_MAX` (padrão −1,0 dBTP) grava `PICO ACIMA 
 
 ## normalizar_audio.py
 ```bash
-python3 scripts/normalizar_audio.py ENTRADA SAIDA.mp4|SAIDA.wav [--alvo -14] [--tp -1.5] [--filtro "highpass=f=80,afftdn=nf=-25:nr=12"]
+python3 scripts/normalizar_audio.py ENTRADA SAIDA.mp4|SAIDA.wav [--alvo -14] [--tp -1.5] [--limpar sala|voz] [--filtro "CADEIA"]
 python3 scripts/normalizar_audio.py ENTRADA --medir        # JSON com I, TP, LRA, thresh
 ```
-Ganho estático até o alvo LUFS e `alimiter` com oversampling (192 kHz) segurando o pico real; mede antes e depois e repete com teto menor se o pico passar, ou com o ganho corrigido se o loudness saiu do alvo (`video_editores/nucleo/audio.py`). Saída `.mp4`: vídeo copiado, áudio AAC 192k. Sai com código 3 se o pico continuar acima de `--tp` + 0,3. Usado pelo `finalizar.sh` e pelo `montar_cenas.py` no lugar do `loudnorm` linear.
+Ganho estático até o alvo LUFS e `alimiter` com oversampling (192 kHz) segurando o pico real; mede antes e depois e repete com teto menor se o pico passar, ou com o ganho corrigido se o loudness saiu do alvo (`video_editores/nucleo/audio.py`). Saída `.mp4`: vídeo copiado, áudio AAC 192k. Sai com código 3 se o pico continuar acima de `--tp` + 0,3. Usado pelo `finalizar.sh` e pelo `montar_cenas.py` no lugar do `loudnorm` linear. `--limpar` aplica antes uma cadeia pronta de `audio.FILTROS`: `sala` (passa-alta 80 Hz + `afftdn`, para zumbido e ar-condicionado) ou `voz` (redução mais funda com acompanhamento do ruído + expansor suave, para o chiado que sobra entre as frases de uma locução; numa gravação de teste as pausas foram de −50 dB para −72 dB). O expansor supõe voz em nível normal de gravação.
+
+## casar_tomadas.py
+```bash
+python3 scripts/casar_tomadas.py ANTIGA.transcript.json NOVA.transcript.json [--out MAPA.json] [--manter-antiga ARQ] [--manter-nova ARQ] \
+  [--cortar-pausas 0.9] [--respiro 0.3] [--passo 0.7] [--sem-fim]
+```
+Alinha as palavras das duas transcrições (sem maiúsculas, acentos nem pontuação) e grava `mapa`: `[[t_antigo, t_novo], ...]`, crescente, de `[0, 0]` até o fim das duas. `--manter-*` recebem os trechos que a montagem usa de cada tomada (`keep` do `.takes.json` ou lista de pares) e levam o mapa para o tempo do vídeo montado; `--cortar-pausas S` calcula os trechos da tomada nova sem as pausas maiores que S e os devolve em `manter`. `sem_par` lista as palavras que saíram do texto e `novas` as que entraram, com o instante. Código 3 quando menos de 60% das palavras casam. Só biblioteca padrão. Aplicação: `numpy.interp`, ou `Remapeada` em `skills/videoaula/templates/base_cenas.py`.
+
+## skills/gravar/scripts/
+| Script | Uso | Saída |
+|---|---|---|
+| `roteiro.py` | `python3 roteiro.py ROTEIRO.md [--parte N\|TÍTULO] [--pps 2.2] [--json]` | lista de partes com falas, palavras e duração estimada; com `--parte`, as falas (ou o JSON que o teleprompter usa) |
+| `teleprompter.py` | `uv run --with PySide6 python teleprompter.py ROTEIRO.md [--parte N] [--ensaio] [--dir PASTA] [--nome NOME] [--pps 2.2] [--max 180] [--tela NOME] [--janela] [--sem-camera] [--camera DEV] [--tamanho LxA] [--ganho dB] [--recorte ZOOM[:CX:CY]] [--cor #HEX]` | janela com o texto, a prévia e a guia; ao gravar, o mesmo que o `gravar_tomada.sh` |
+| `gravar_tomada.sh` | `gravar_tomada.sh NOME [SEGUNDOS=180] [--dir PASTA] [--camera /dev/video0] [--tamanho 1280x720] [--fps 30] [--ganho 0] [--aquecer 5] [--contagem 3] [--previa ARQ.ppm]`; `--parar [--dir PASTA]` encerra | `PASTA/NOME-tN.mkv` (H.264 crf 16 + FLAC mono 48 kHz) e `NOME-tN.inicio` (segundos até o fim da contagem). Só Linux |
+| `aparar_tomada.py` | `python3 aparar_tomada.py TOMADA.mkv [SAIDA.mkv] [--margem 0.3] [--inicio S] [--fim S]` | `TOMADA_c.mkv`, cortada em `inicio − margem` (recodifica: corte no quadro exato) |
 
 ## tts_cenas.py (video-animado)
 ```bash
@@ -290,6 +305,7 @@ Ficam na pasta da skill porque dependem do `aula.json` do projeto (exemplo em `s
 | `remap_tempos.py` | `python3 remap_tempos.py CORTE.v1.json cenas.json IN.transcript.json --out PASTA` | `cenas_corte.json`, `transcript_corte.json`, `transcript_corte.txt` (tempos no vídeo cortado) |
 | `identidade.py` | `uv run --with pillow --with numpy python identidade.py aula.json` | `identidade/`: `fundo.png`, `chip_N.png`, `circmask_*.png`, `ring_*.png`, `lower_third.png`, `l3_base_*.png`, `l3_cover_*.png`, `l3_geo.json` |
 | `matte.py` | `uv run --with rembg --with onnxruntime --with pillow --with numpy python matte.py VIDEO INI FIM FUNDO.png OUT [--threads 4] [--model u2net_human_seg] [--gpu]` (GPU: `--with onnxruntime-gpu`) | `OUT.mp4` (pessoa + sombra sobre o fundo) e `OUT_alpha.mp4` (máscara) |
+| `matte_vao.py` | `uv run --with opencv-python-headless --with numpy python matte_vao.py VIDEO INI BASE FUNDO.png SAIDA.mp4 [--brilho 128] [--saturacao 50] [--borda 48] [--toca 14] [--faixa 0.42] [--area 40] [--conferir T FOLHA.png]` | o composto do `matte.py` sem o fundo claro que sobra em vãos da silhueta (arco do headset); `--conferir` grava só a folha antes/depois/mancha de um instante |
 | `matte_workers.sh` | `matte_workers.sh aula.json [N]` | `mattes/talk_<ini>.mp4` para cada trecho de locutor, `.done`, `worker*.log` |
 | `render_cenas.sh` | `render_cenas.sh diagramas.py ql\|qh [-j N] Cena1 Cena2 Separador:1` | `media/videos/<modulo>/<540p30\|1080p30>/<Cena>.mov` (alpha) |
 | `montar_aula.py` | `montar_aula.py aula.json edl \| render [--ate T] [--only i,j] [--jobs N] \| concat SAIDA.mp4 [--ate T] \| map T` | `blocos/NNN_<tipo>.mp4` (+ `.ok`), vídeo concatenado com áudio contínuo |

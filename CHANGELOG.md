@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.25.0 — 2026-12-08
+Skill nova, `/gravar`: locução em câmera com teleprompter, e o que ajuda a regravar sem refazer a animação.
+- **`teleprompter.py`** (Qt, PySide6): rola o roteiro com a linha de leitura no alto, perto da webcam; `**obrigatória**`, `(dica)`, `[pausa N]` e `[pausa N: gesto]` para trecho sem fala. Prévia espelhada com guia de enquadramento (oval da cabeça, linha dos olhos, linha dos ombros) e, com `--recorte`, o tracejado do que sobra depois de uma aproximação na montagem. Enter grava e encerra, R descarta a tomada para `descartadas/` e recomeça.
+- **`gravar_tomada.sh`**: a gravação começa 5 s antes da contagem e o instante do "valendo" fica em `<tomada>.inicio`; `aparar_tomada.py` corta ali. Motivo: uma webcam entregava o primeiro quadro e congelava por cerca de 4 s, comendo o começo de toda tomada.
+- **`roteiro.py`**: partes, falas e duração estimada do roteiro de fala (Markdown, partes em `## `).
+- **`casar_tomadas.py`** e a classe **`Remapeada`** (`base_cenas.py`): alinham as palavras da tomada antiga com as da nova e levam cada `at(t)` da cena para o instante novo. Palavras que saíram e que entraram são listadas; abaixo de 60% de casamento, código 3.
+- **`matte_vao.py`**: tira do recorte por IA o fundo claro que sobra em vão fechado da silhueta (entre o arco do headset e a cabeça), com `--conferir` para ver um quadro antes.
+- **`normalizar_audio.py --limpar sala|voz`**: cadeias prontas de limpeza; `voz` baixa o chiado que sobra entre as frases (pausas de −50 dB para −72 dB numa locução de teste).
+- Operações novas no catálogo e no servidor MCP: `teleprompter`, `gravar-tomada`, `aparar-tomada`, `roteiro-fala`, `casar-tomadas`, `aula-recorte-vao`. Teste: `tests/gravar.sh`.
+- Limites: gravação e prévia só no Linux (V4L2 + PipeWire ou PulseAudio); em outro sistema o teleprompter serve de ensaio. A rolagem tem velocidade fixa, não acompanha a voz. Tudo foi usado numa única produção (uma webcam, um headset, parede clara): os limites do `matte_vao.py` e da cadeia `voz` saíram dela. O teste automático não cobre câmera nem microfone.
+
 ## 0.24.0 — 2026-11-28
 Mais dois modelos de cena HTML narrada na `/cena-web`.
 - **`cena-barras.html`**: de 2 a 6 barras horizontais; cada uma cresce, com o valor contando, na palavra em que é falada. `destaque` marca a barra principal; `sufixo`, `prefixo`, `decimais` e `maximo` formatam. Gráfico com eixos ou séries segue sendo caso do Manim.

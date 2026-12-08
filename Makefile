@@ -1,17 +1,18 @@
 .PHONY: test lint doctor docs-example
 
-test:            ## versão + teste de fumaça (ffmpeg + python3) + núcleo (CLI, modelos, tarefas, MCP) + partitura + visão + cena-web (uv)
+test:            ## versão + teste de fumaça (ffmpeg + python3) + núcleo (CLI, modelos, tarefas, MCP) + partitura + visão + cena-web + gravar (uv)
 	bash tests/versao.sh
 	bash tests/smoke.sh
 	bash tests/nucleo.sh
 	bash tests/partitura.sh
 	bash tests/visao.sh
 	bash tests/cena_web.sh
+	bash tests/gravar.sh
 
 lint:            ## shellcheck + ruff (falha se houver erro)
-	@if command -v shellcheck >/dev/null; then shellcheck -S warning scripts/*.sh tests/*.sh exemplos/video-docs/*.sh skills/videoaula/scripts/*.sh; else echo "shellcheck ausente, pulando"; fi
-	@if command -v ruff >/dev/null; then ruff check video_editores scripts skills/video-docs/scripts skills/video-animado/scripts skills/videoaula/scripts skills/partitura/scripts tests; \
-	 elif command -v uvx >/dev/null; then uvx ruff check video_editores scripts skills/video-docs/scripts skills/video-animado/scripts skills/videoaula/scripts skills/partitura/scripts tests; \
+	@if command -v shellcheck >/dev/null; then shellcheck -S warning scripts/*.sh tests/*.sh exemplos/video-docs/*.sh skills/videoaula/scripts/*.sh skills/gravar/scripts/*.sh; else echo "shellcheck ausente, pulando"; fi
+	@if command -v ruff >/dev/null; then ruff check video_editores scripts skills/video-docs/scripts skills/video-animado/scripts skills/videoaula/scripts skills/partitura/scripts skills/gravar/scripts tests; \
+	 elif command -v uvx >/dev/null; then uvx ruff check video_editores scripts skills/video-docs/scripts skills/video-animado/scripts skills/videoaula/scripts skills/partitura/scripts skills/gravar/scripts tests; \
 	 else echo "ruff ausente, pulando"; fi
 
 doctor:          ## verifica dependências

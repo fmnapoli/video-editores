@@ -1,6 +1,6 @@
 # video-editores
 
-Plugin do Claude Code que transforma a IA na sua editora de vídeo: **27 skills** open source, rodando no seu computador, sem SaaS e sem vendor lock-in. Você manda a gravação e pede em português; o `/editar` monta o plano, para nos pontos de aprovação e entrega o vídeo com um relatório do que fez.
+Plugin do Claude Code que transforma a IA na sua editora de vídeo: **28 skills** open source, rodando no seu computador, sem SaaS e sem vendor lock-in. Você manda a gravação e pede em português; o `/editar` monta o plano, para nos pontos de aprovação e entrega o vídeo com um relatório do que fez.
 
 | Skill | O que faz | Ferramenta |
 |---|---|---|
@@ -10,6 +10,7 @@ Plugin do Claude Code que transforma a IA na sua editora de vídeo: **27 skills*
 | `/tela-dividida` | Reação, antes/depois, 16:9 → 9:16 e 1:1 | ffmpeg vstack/crop |
 | `/corte` | Corta silêncio e tempo morto | auto-editor |
 | `/camera` | Zoom sobre o corte: troca de plano a cada corte (esconde o jump cut), aproximação lenta, punch na ênfase, plano fechado no rosto | OpenCV + `camera.py` |
+| `/gravar` | Locução em câmera com teleprompter, guia de enquadramento e contagem; regravar a fala sem refazer a animação | Qt (PySide6) + ffmpeg (`teleprompter.py`, `casar_tomadas.py`); gravação só no Linux |
 | `/tomada` | Detecta tomadas repetidas e fica com a melhor | faster-whisper + `takes.py` |
 | `/legenda` | Legenda automática (SRT ou queimada; reels, clássico ou palavra destacada) | faster-whisper + libass |
 | `/referencia` | Extrai o "DNA" de edição de um vídeo de referência | yt-dlp + PySceneDetect |
