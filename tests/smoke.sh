@@ -469,7 +469,7 @@ grep -q "^00:00 Abertura" pub/t.youtube.md && grep -q "^00:07 Variáveis" pub/t.
 pass "videoaula: publicar_aula.py (capítulos do YouTube nos tempos finais)"
 cd ..
 
-bash -n "$S"/*.sh "$ROOT"/skills/videoaula/scripts/*.sh && python3 -c 'import ast, sys; [ast.parse(open(f, encoding="utf-8").read(), f) for f in sys.argv[1:]]' "$S"/*.py "$ROOT"/skills/video-docs/scripts/*.py "$ROOT"/skills/video-animado/scripts/*.py "$ROOT"/skills/video-animado/templates/*.py "$ROOT"/skills/videoaula/scripts/*.py "$ROOT"/skills/videoaula/templates/*.py
+bash -n "$S"/*.sh "$ROOT"/skills/videoaula/scripts/*.sh "$ROOT"/skills/gravar/scripts/*.sh && python3 -c 'import ast, sys; [ast.parse(open(f, encoding="utf-8").read(), f) for f in sys.argv[1:]]' "$S"/*.py "$ROOT"/skills/video-docs/scripts/*.py "$ROOT"/skills/video-animado/scripts/*.py "$ROOT"/skills/video-animado/templates/*.py "$ROOT"/skills/videoaula/scripts/*.py "$ROOT"/skills/videoaula/templates/*.py "$ROOT"/skills/gravar/scripts/*.py
 pass "sintaxe de todos os scripts"
 
 # frontmatter de todos os skills

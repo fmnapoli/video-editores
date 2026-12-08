@@ -14,9 +14,9 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core shellcheck
       - uses: astral-sh/setup-uv@v5
       - name: shellcheck
-        run: shellcheck -S warning scripts/*.sh tests/*.sh exemplos/video-docs/*.sh skills/videoaula/scripts/*.sh
+        run: shellcheck -S warning scripts/*.sh tests/*.sh exemplos/video-docs/*.sh skills/videoaula/scripts/*.sh skills/gravar/scripts/*.sh
       - name: ruff
-        run: uvx ruff check video_editores scripts skills/video-docs/scripts skills/video-animado/scripts skills/videoaula/scripts skills/partitura/scripts tests
+        run: uvx ruff check video_editores scripts skills/video-docs/scripts skills/video-animado/scripts skills/videoaula/scripts skills/partitura/scripts skills/gravar/scripts tests
       - name: smoke
         run: bash tests/smoke.sh
       - name: núcleo (CLI, modelos, tarefas, MCP em processo)
@@ -31,6 +31,8 @@ jobs:
         run: bash tests/visao.sh
       - name: cena-web (cena HTML no Chrome sem janela do runner; pulado se não houver navegador)
         run: bash tests/cena_web.sh
+      - name: gravar (roteiro de fala, corte do aquecimento, casamento de tomadas, vão do recorte; sem câmera)
+        run: bash tests/gravar.sh
   macos:
     runs-on: macos-latest
     steps:
@@ -53,6 +55,8 @@ jobs:
         run: bash tests/visao.sh
       - name: cena-web (cena HTML no Chrome sem janela do runner; pulado se não houver navegador)
         run: bash tests/cena_web.sh
+      - name: gravar (roteiro de fala, corte do aquecimento, casamento de tomadas, vão do recorte; sem câmera)
+        run: bash tests/gravar.sh
   windows:
     # Windows nativo: os comandos rodam no Git Bash (é o que o Claude Code usa lá), com Python e ffmpeg nativos
     runs-on: windows-latest
@@ -114,3 +118,5 @@ jobs:
       - name: cena-web (cena HTML no Chrome sem janela do runner; pulado se não houver navegador)
         if: ${{ !cancelled() }}   # cada suíte roda mesmo que a anterior falhe: o relatório mostra todas
         run: bash tests/cena_web.sh
+      - name: gravar (roteiro de fala, corte do aquecimento, casamento de tomadas, vão do recorte; sem câmera)
+        run: bash tests/gravar.sh

@@ -5,6 +5,8 @@
 - `Trecho`: cena ligada a um trecho do vídeo cortado (T0 absoluto); `att(t_abs)` espera até o instante absoluto,
   lido da transcrição remapeada (transcript_corte.txt / .json), palavra por palavra.
 - `fim()` desvanece tudo em DUR; a cena dura exatamente o trecho de quadro que substitui.
+- `Remapeada`: reaproveita uma cena quando a narração é regravada; cada `at(t)` da tomada antiga vira o instante da
+  mesma palavra na tomada nova, pelo mapa do `scripts/casar_tomadas.py`.
 - Área segura do layout com o círculo do locutor no canto inferior direito: nada com x > 3.4 abaixo de y < -1.3;
   título em `titulo()` já desce o bastante para não bater no chip de capítulo (topo esquerdo).
 
@@ -72,6 +74,36 @@ class Timed(Scene):
         if self.mobjects:
             self.play(*[FadeOut(m) for m in self.mobjects], run_time=fade)
             self.clock += fade
+
+
+class Remapeada:
+    """Mixin para reaproveitar uma cena com a narração regravada: `class CenaNova(Remapeada, CenaAntiga): MAPA = ...`.
+    Os `at(t)` da cena antiga continuam escritos no tempo da tomada antiga; aqui cada um é levado ao instante em que
+    a mesma palavra é dita na tomada nova. MAPA = [(t_antigo, t_novo), ...] crescente, como o "mapa" que o
+    `casar_tomadas.py` grava (`Remapeada.ler("mapa.json")`). `novo(t)` espera até um instante da tomada NOVA, para o
+    que só existe nela. Fora do mapa o tempo segue com inclinação 1. Ponha DUR da cena nova na classe filha."""
+    MAPA = [(0.0, 0.0), (1.0, 1.0)]
+
+    @staticmethod
+    def ler(caminho):
+        import json
+        j = json.load(open(caminho, encoding="utf-8"))
+        return [tuple(p) for p in (j["mapa"] if isinstance(j, dict) else j)]
+
+    def tm(self, t):
+        m = self.MAPA
+        if t <= m[0][0]:
+            return m[0][1] + (t - m[0][0])
+        for (a0, b0), (a1, b1) in zip(m, m[1:]):
+            if t <= a1:
+                return b0 + (b1 - b0) * (t - a0) / (a1 - a0) if a1 > a0 else b1
+        return m[-1][1] + (t - m[-1][0])
+
+    def at(self, t):
+        super().at(self.tm(t))
+
+    def novo(self, t):
+        super().at(t)
 
 
 class Trecho(Timed):

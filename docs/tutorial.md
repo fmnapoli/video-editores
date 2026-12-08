@@ -12,6 +12,8 @@ cd ~/videos/dicas-k8s && claude
 
 Estrutura e regras: [convencoes.md](convencoes.md). O bruto em `originais/` nunca é alterado.
 
+Ainda não gravou? O `/gravar` abre um teleprompter com o seu roteiro e grava direto em `originais/` (Linux): veja a variação no fim desta página.
+
 ## 1. Tire as tomadas repetidas — `/tomada`
 
 > "Usa o /tomada no originais/bruto.mov. Vocabulário: Kubernetes, kubectl, ArgoCD, GitOps."
@@ -75,6 +77,13 @@ Quando aprovar, o Claude copia para `saida/dicas-k8s.mp4`. O `.srt` fica em `leg
 Use o `/video-docs`, que tem fluxo próprio com três gates (inventário → roteiros → piloto), narração sintetizada e destaques. Guia: [video-docs-LEIAME.md](video-docs-LEIAME.md).
 
 > "Transforma as gravações em originais/ em vídeos de documentação, um por ação."
+
+### Gravar com teleprompter
+Escreva as falas em `roteiro/falas.md` (uma parte por `## `, uma fala por item numerado) e peça:
+
+> "Abre o teleprompter na parte 1 do roteiro/falas.md, primeiro só para eu ensaiar e me enquadrar."
+
+Depois de confirmar o enquadramento, grave uma parte por vez. Cada tomada vai para `originais/` e o começo (aquecimento da câmera e contagem) é cortado num passo separado. Guia completo em [skills.md](skills.md#gravar).
 
 ### Editar igual a uma referência
 > "/referencia nesse reels: <link>. Depois aplica o estilo no meu vídeo."

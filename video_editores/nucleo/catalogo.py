@@ -41,6 +41,7 @@ class Operacao:
 _V = "skills/videoaula/scripts/"
 _A = "skills/video-animado/scripts/"
 _P = "skills/partitura/scripts/"
+_G = "skills/gravar/scripts/"
 OPERACOES = {o.nome: o for o in [
     Operacao("transcrever", "scripts/transcribe.py", "Transcrição com timestamps por palavra (ASR configurado)",
              "VIDEO [--model medium] [--lang pt] [--prompt VOCABULÁRIO] [--out-dir PASTA] [--device auto|cpu|cuda] [--backend NOME]",
@@ -67,7 +68,7 @@ OPERACOES = {o.nome: o for o in [
     Operacao("prova", "scripts/proof.sh", "Folha de contato, preview leve e relatório técnico com loudness",
              "VIDEO [N_QUADROS=12]", skill="prova", saidas=("<nome>.proof.jpg", "<nome>.preview.mp4", "<nome>.proof.txt")),
     Operacao("normalizar-audio", "scripts/normalizar_audio.py", "Normaliza a -14/-16 LUFS com teto de pico real (mede antes e depois)",
-             "ENTRADA SAIDA.mp4|SAIDA.wav [--alvo -14] [--tp -1.5] [--filtro CADEIA] | ENTRADA --medir", skill="prova, trilha, videoaula, video-animado"),
+             "ENTRADA SAIDA.mp4|SAIDA.wav [--alvo -14] [--tp -1.5] [--limpar sala|voz] [--filtro CADEIA] | ENTRADA --medir", skill="prova, trilha, videoaula, video-animado"),
     Operacao("validar-marca", "scripts/validar_marca.py", "Valida marca/marca.json (contraste, fonte, logo) e gera a prancha de aprovação",
              "[marca/marca.json] [--prancha SAIDA.png] [--gravar] [--sem-prancha]", ("pillow", "fonttools"), skill="marca", saidas=("prancha.png",)),
     Operacao("extrair-marca", "scripts/extrair_marca.py", "Coleta cores, fontes e logos de tema PPTX/DOCX, manual em PDF, pacote de marca ou tokens e grava um rascunho",
@@ -132,6 +133,9 @@ OPERACOES = {o.nome: o for o in [
     Operacao("aula-recorte", _V + "matte.py", "Recorta o locutor por IA num trecho e compõe sobre o fundo com sombra",
              "VIDEO INI FIM FUNDO.png OUT_BASE [--threads 4] [--model u2net_human_seg] [--fps 30] [--gpu] [--backend NOME]",
              ("seg",), longa=True, skill="videoaula, tela-verde", saidas=("OUT_BASE.mp4", "OUT_BASE_alpha.mp4")),
+    Operacao("aula-recorte-vao", _V + "matte_vao.py", "Tira do recorte o fundo claro que sobra em vãos da silhueta (arco do headset)",
+             "VIDEO INI BASE FUNDO.png SAIDA.mp4 [--brilho 128] [--saturacao 50] [--borda 48] [--toca 14] [--faixa 0.42] [--conferir T FOLHA.png]",
+             ("opencv-python-headless", "numpy"), longa=True, skill="videoaula, tela-verde, gravar", saidas=("SAIDA.mp4",)),
     Operacao("aula-recorte-paralelo", _V + "matte_workers.sh", "Recorta todos os trechos de locutor em N processos balanceados",
              "aula.json [N=2]", longa=True, skill="videoaula"),
     Operacao("aula-render-cenas", _V + "render_cenas.sh", "Renderiza cenas Manim em paralelo (ql|qh), separadores por Separador:N",
@@ -142,6 +146,19 @@ OPERACOES = {o.nome: o for o in [
              "aula.json CORTE.v1.json transcript.json SAIDA.srt [--ajustes ajustes.json]", skill="videoaula"),
     Operacao("aula-finalizar", _V + "finalizar.sh", "Render + concat + lettering + normalização (-14 LUFS, pico real) + SRT: a entrega",
              "aula.json SAIDA.mp4 SAIDA.srt [--textos textos.json] [--ajustes ajustes.json] [--jobs N] [--limpar-audio]", longa=True, skill="videoaula"),
+    Operacao("roteiro-fala", _G + "roteiro.py", "Partes, falas, pausas e duração estimada de um roteiro de locução",
+             "ROTEIRO.md [--parte N|TÍTULO] [--pps 2.2] [--json]", skill="gravar"),
+    Operacao("teleprompter", _G + "teleprompter.py", "Teleprompter com prévia da câmera, guia de enquadramento e gravação integrada (janela Qt)",
+             "ROTEIRO.md [--parte N|TÍTULO] [--ensaio] [--dir PASTA] [--nome NOME] [--pps 2.2] [--tela NOME] [--janela] [--sem-camera] [--camera DEV] [--recorte ZOOM[:CX:CY]] [--cor #HEX]",
+             ("PySide6",), longa=True, skill="gravar", saidas=("<nome>-tN.mkv", "<nome>-tN.inicio")),
+    Operacao("gravar-tomada", _G + "gravar_tomada.sh", "Grava câmera + microfone com aquecimento e anota o instante de início (Linux)",
+             "NOME [SEGUNDOS=180] [--dir PASTA] [--camera /dev/video0] [--tamanho 1280x720] [--ganho 0] [--aquecer 5] | --parar [--dir PASTA]",
+             longa=True, skill="gravar", saidas=("<nome>-tN.mkv", "<nome>-tN.inicio")),
+    Operacao("aparar-tomada", _G + "aparar_tomada.py", "Corta o aquecimento do começo da tomada, no instante anotado em .inicio",
+             "TOMADA.mkv [SAIDA.mkv] [--margem 0.3] [--inicio S] [--fim S]", skill="gravar", saidas=("<tomada>_c.mkv",)),
+    Operacao("casar-tomadas", "scripts/casar_tomadas.py", "Casa as palavras de duas tomadas e dá o mapa de tempo da antiga para a nova (regravar sem refazer a animação)",
+             "ANTIGA.transcript.json NOVA.transcript.json [--out MAPA.json] [--manter-antiga ARQ] [--manter-nova ARQ] [--cortar-pausas 0.9] [--passo 0.7] [--sem-fim]",
+             skill="gravar, video-animado, videoaula", saidas=("MAPA.json",)),
     Operacao("aula-publicar", _V + "publicar_aula.py", "Capítulos do YouTube, descrição, hashtags e thumbnail",
              "aula.json [--saida PASTA] [--thumb-t T] [--sem-thumb]", ("pillow", "numpy"), skill="videoaula"),
 ]}

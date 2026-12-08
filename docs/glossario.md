@@ -8,6 +8,8 @@ Para quem não edita e quer saber pedir. Cada termo com o que significa e a skil
 | **Quadro-chave** (keyframe) | O ponto em que você diz "aqui começa" e "aqui termina"; o computador calcula o meio | `/animacao`, `/video-animado` |
 | **Easing** | O jeito de acelerar e frear entre dois quadros-chave; é o que separa movimento de robô de movimento com vida | `/animacao` (tabela de `rate_func`), `anim: pop` do `/lettering` |
 | **Renderizar** | Transformar a descrição da cena (código) no arquivo de vídeo | Manim, Blender, Chrome sem janela (`/cena-web`) e ffmpeg, conforme a skill |
+| **Teleprompter** | A tela que rola o texto da fala perto da câmera, para ler olhando para quem assiste | `/gravar` (`teleprompter.py`) |
+| **Tomada** (take) | Cada tentativa de gravar a mesma fala; fica a melhor | `/gravar` (uma por parte do roteiro), `/tomada` (acha as repetidas) |
 | **Transcrição** | O texto da fala com o instante de cada palavra; é por ela que o corte cai entre palavras | `/tomada`, `/legenda`, `/destaques` (`transcribe.py`) |
 | **Arco narrativo (Backbone)** | A ordem em que um vídeo que ensina ou convence conduz quem assiste: desafio, identificação, causa, solução, método, motivação, conclusão | `/destaques` (`backbone.py`) |
 | **EDL** (lista de cortes) | A lista de trechos que ficam, com início e fim; o vídeo é montado a partir dela | `/tomada` (`.takes.json`), `/corte` (`--export`), `/videoaula` |

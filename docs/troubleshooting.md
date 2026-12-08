@@ -32,6 +32,22 @@
 | frases cortadas na legenda | aumente `--words-per-cue` ou use o `.srt` por frase |
 | legenda adiantada ou atrasada | VAD cortou o início; transcreva o vídeo final (depois dos cortes), não o bruto |
 
+## `/gravar`
+
+| Sintoma | Causa | Solução |
+|---|---|---|
+| o começo da fala some, ou a imagem fica parada nos primeiros segundos da tomada | a webcam entrega o primeiro quadro e congela enquanto ajusta exposição e foco | grave pelo teleprompter ou pelo `gravar_tomada.sh`, que começam antes da contagem; depois `aparar_tomada.py`. Se o congelamento passar de 5 s, `--aquecer 8` |
+| `FALHOU: câmera /dev/video0 não existe` | a webcam está em outro dispositivo | `v4l2-ctl --list-devices` e `--camera /dev/videoN` (cada webcam costuma criar dois; o de captura é o primeiro) |
+| a prévia fica preta, ou a gravação falha com "Device or resource busy" | outro programa está com a câmera (chamada de vídeo, outra janela do teleprompter) | feche o outro programa; uma câmera só serve um por vez. Durante a gravação a prévia vem do próprio gravador |
+| `FALHOU: já há uma gravação em curso` | sobrou um gravador de uma sessão anterior | `gravar_tomada.sh --parar --dir PASTA` |
+| gravou sem som, ou com o microfone errado | o gravador usa o microfone **padrão** do sistema | escolha o microfone nas configurações de som (ou `wpctl set-default ID`) antes de abrir o teleprompter |
+| voz baixa | ganho do microfone | `--ganho 6` (dB, com limitador); prefira subir o nível no sistema |
+| a janela abriu no monitor errado | o padrão é o monitor principal | `--tela NOME` com o começo do nome do monitor (`eDP` costuma ser a tela do notebook) |
+| o texto corre mais do que a pessoa lê | velocidade fixa | ↓ durante a leitura, ou `--pps 1.8`; divida partes longas |
+| chiado entre as frases depois da limpeza de ruído | o resto de ruído é levantado junto com a voz | `normalizar_audio.py --limpar voz` |
+| mancha clara junto do headset depois do recorte | o segmentador trata o vão entre o arco e a cabeça como pessoa | `matte_vao.py`, com `--conferir` num quadro antes |
+| `casar_tomadas.py` sai com código 3 | menos de 60% das palavras da tomada antiga estão na nova | o texto mudou demais: refaça a cena, ou case trecho a trecho |
+
 ## `/tomada`
 
 | Sintoma | Solução |
